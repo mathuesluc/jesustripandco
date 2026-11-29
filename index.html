@@ -2101,11 +2101,80 @@ a.pro__logo:hover{opacity:.82}
     <nav class="pied__nav" aria-label="Plan du site">
       <a href="#agenda">Agenda</a><a href="#groupe">Le groupe</a><a href="#equipe">L’équipe</a><a href="#jeu">Le jeu</a><a href="#soiree">Une soirée</a><a href="#musique">Musique</a><a href="#temoignages">Témoignages</a><a href="#presse">Presse</a><a href="#inviter">Nous inviter</a>
     </nav>
-    <p class="pied__copy">© 2026 Jesus’Trip &amp; Co · Ce site ne dépose aucun cookie.</p>
+    <p class="pied__copy">© 2026 Jesus’Trip &amp; Co · Ce site ne dépose aucun cookie · Statistiques de visite anonymes (GoatCounter).</p>
     <p class="pied__legal"><span>Éditeur du site : LuMa Production (Luc Mathues), Quai de Rome 55, bte 021, 4000 Liège (Belgique)</span> <span>TVA BE 0635.590.718 · <a href="mailto:luc@mathues.pro">luc@mathues.pro</a> · Hébergement : GitHub Pages</span></p>
   </div>
 </footer>
 
+<script>
+/* Mesure d'audience (29/11/2026) : GoatCounter, anonyme, sans cookie. Tableau de bord : https://jesustripandco.goatcounter.com
+   window.jtcoCompte(nom, titre) envoie un événement (un nom ne commence jamais par « / »).
+   Compteurs : jeu-… (dans le script du jeu), invitation-…, telechargement-…, affiche-agrandie, agenda-google, sortie-…, temoignage-…, mail-editeur.
+   Sans count.js (bloqueur, hors ligne, test local), rien n'est envoyé et rien ne casse. */
+(function () {
+  var file = [], minuterie = null, essais = 0;
+  function pret() { return !!(window.goatcounter && typeof window.goatcounter.count === 'function'); }
+  function envoyer(nom, titre) {
+    try { window.goatcounter.count({ path: nom, title: titre || nom, event: true }); } catch (e) {}
+  }
+  function vider() {
+    minuterie = null;
+    if (pret()) { while (file.length) { var x = file.shift(); envoyer(x[0], x[1]); } return; }
+    if (++essais < 60) minuterie = setTimeout(vider, 500);
+  }
+  window.jtcoCompte = function (nom, titre) {
+    if (pret() && !file.length) { envoyer(nom, titre); return; }
+    if (file.length < 50) file.push([nom, titre]);
+    if (!minuterie && essais < 60) minuterie = setTimeout(vider, 500);
+  };
+
+  var SORTIES = {
+    'open.spotify.com': 'sortie-spotify', 'deezer.com': 'sortie-deezer', 'music.apple.com': 'sortie-apple-music',
+    'youtube.com': 'sortie-youtube', 'youtu.be': 'sortie-youtube', 'facebook.com': 'sortie-facebook',
+    'instagram.com': 'sortie-instagram', 'calendar.google.com': 'agenda-google'
+  };
+  function nomFichier(p) {
+    var parties = p.split('/'), fichier = parties.pop(), dossier = parties.pop() || '';
+    return ((dossier === 'logo' ? 'logo-' : '') + fichier).toLowerCase()
+      .replace(/jesustrip-and-co_/g, '').replace(/-jesustrip-and-co/g, '')
+      .replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  document.addEventListener('click', function (e) {
+    try {
+      var cible = e.target;
+      if (!cible || !cible.closest) return;
+      var bouton = cible.closest('button');
+      if (bouton) {
+        var valeur = bouton.getAttribute('data-copier');
+        if (valeur) window.jtcoCompte(valeur.indexOf('@') > -1 ? 'invitation-copier-email' : 'invitation-copier-telephone', 'Contact : coordonnées de la manageuse copiées');
+        else if (bouton.id === 'temoin-ouvrir') window.jtcoCompte('temoignage-ouvert', 'Témoignage : formulaire ouvert');
+        else if (bouton.id === 'temoin-copier') window.jtcoCompte('temoignage-copie', 'Témoignage : texte copié');
+        return;
+      }
+      var a = cible.closest('a[href]');
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) === '#') return;
+      if (href.indexOf('mailto:') === 0) {
+        if (/subject=Invitation/i.test(href)) window.jtcoCompte('invitation-ecrire', 'Contact : « Écrire une invitation »');
+        else window.jtcoCompte('mail-editeur', 'Contact : e-mail de l’éditeur du site');
+        return;
+      }
+      if (href.indexOf('tel:') === 0) { window.jtcoCompte('invitation-appeler', 'Contact : appel'); return; }
+      if (a.hostname && a.hostname !== location.hostname) {
+        var hote = a.hostname.replace(/^www\./, '');
+        window.jtcoCompte(SORTIES[hote] || 'sortie-' + hote, 'Lien sortant : ' + hote);
+        return;
+      }
+      var p = (a.pathname || '').replace(/^\//, '');
+      if (/\.(pdf|zip|jpe?g|png|svg)$/i.test(p)) {
+        if (a.classList.contains('affiche')) window.jtcoCompte('affiche-agrandie', 'Affiche du concert agrandie');
+        else window.jtcoCompte('telechargement-' + nomFichier(p), 'Téléchargement : ' + p.split('/').pop());
+      }
+    } catch (err) {}
+  }, true);
+})();
+</script>
 <script>
 (function () {
   var entete = document.getElementById('entete');
@@ -2202,6 +2271,7 @@ a.pro__logo:hover{opacity:.82}
       message = lignes.join('\n');
       apercu.textContent = message;
       suite.hidden = false;
+      if (window.jtcoCompte) window.jtcoCompte('temoignage-redige', 'Témoignage : message préparé dans la messagerie');
       var sujet = 'Témoignage pour Jesus’Trip & Co (' + prenom + ')';
       window.location.href = 'mailto:luc@mathues.pro?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(message);
     });
@@ -2285,6 +2355,7 @@ a.pro__logo:hover{opacity:.82}
   if (!jeu) return;
   var NB = ' ';
   var calme = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function compte(nom, titre) { if (window.jtcoCompte) window.jtcoCompte(nom, titre); }  /* mesure d'audience (29/11) */
   var questions = [].slice.call(jeu.querySelectorAll('.jeu__liste > li')).map(function (li) {
     var q = {
       texte: li.querySelector('.jeu__texte').textContent,
@@ -2321,11 +2392,11 @@ a.pro__logo:hover{opacity:.82}
   var i = 0, bons = 0, bonus = 0, serie = 0, repondu = false, etats = [];
   /* ce que le score dit de vous (seuils en part du nombre d'anecdotes) */
   var PROFILS = [
-    { part: 1, titre: 'Membre d’honneur du' + NB + '&' + NB + 'Co', texte: 'Vous connaissez Jesus’Trip & Co par cœur' + NB + ': il ne vous manque plus qu’un instrument pour monter sur scène avec nous.' },
-    { part: 0.75, titre: 'Fan de la première heure', texte: 'Vous connaissez presque tous nos secrets. Il ne vous reste plus qu’à venir chanter avec nous en vrai' + NB + '!' },
-    { part: 0.5, titre: 'Compagnon de route', texte: 'Vous connaissez déjà bien la bande. Venez nous écouter en concert' + NB + ': vous découvrirez le reste' + NB + '!' },
-    { part: 0.3, titre: 'Curieux du premier rang', texte: 'Vous avez du flair' + NB + '! Pour en savoir plus sur nous, rien ne vaut un concert.' },
-    { part: 0, titre: 'Nouveau dans la bande', texte: 'On a encore plein de choses à se raconter' + NB + ': venez nous rencontrer en concert' + NB + '!' }
+    { part: 1, cle: 'membre-d-honneur', titre: 'Membre d’honneur du' + NB + '&' + NB + 'Co', texte: 'Vous connaissez Jesus’Trip & Co par cœur' + NB + ': il ne vous manque plus qu’un instrument pour monter sur scène avec nous.' },
+    { part: 0.75, cle: 'fan-de-la-premiere-heure', titre: 'Fan de la première heure', texte: 'Vous connaissez presque tous nos secrets. Il ne vous reste plus qu’à venir chanter avec nous en vrai' + NB + '!' },
+    { part: 0.5, cle: 'compagnon-de-route', titre: 'Compagnon de route', texte: 'Vous connaissez déjà bien la bande. Venez nous écouter en concert' + NB + ': vous découvrirez le reste' + NB + '!' },
+    { part: 0.3, cle: 'curieux-du-premier-rang', titre: 'Curieux du premier rang', texte: 'Vous avez du flair' + NB + '! Pour en savoir plus sur nous, rien ne vaut un concert.' },
+    { part: 0, cle: 'nouveau-dans-la-bande', titre: 'Nouveau dans la bande', texte: 'On a encore plein de choses à se raconter' + NB + ': venez nous rencontrer en concert' + NB + '!' }
   ];
   var COULEURS = ['#FFFFFF', '#93B7D9', '#FF8C95', '#E83442', '#06305F', '#FFD166', '#17804F'];
 
@@ -2516,6 +2587,8 @@ a.pro__logo:hover{opacity:.82}
     [].forEach.call(recap.children, function (li, k) { li.className = 'est-' + etats[k]; });
     var pr = PROFILS.filter(function (x) { return bons >= Math.ceil(n * x.part); })[0];
     profil.textContent = pr.titre;
+    compte('jeu-termine', 'Jeu : résultat affiché');
+    compte('jeu-profil-' + pr.cle, 'Jeu : profil « ' + pr.titre.replace(/\u00a0/g, ' ') + ' »');
     message.textContent = (sansFaute ? (nbBonus && bonus === nbBonus ? 'Sans faute, et les bonus en prime' + NB + '! ' : 'Sans faute' + NB + '! ') : '') + pr.texte;
     fin.classList.toggle('est-parfaite', sansFaute);
     animer();
@@ -2527,8 +2600,16 @@ a.pro__logo:hover{opacity:.82}
   function commencer() { i = 0; bons = 0; bonus = 0; serie = 0; etats = []; construireProgression(progression); afficher(true); }
   boutons.forEach(function (b) { b.addEventListener('click', function () { repondre(b); }); });
   suivant.addEventListener('click', function () { if (i < n - 1) { i++; afficher(true); } else { terminer(); } });
-  $('.jeu__jouer').addEventListener('click', commencer);
-  $('.jeu__rejouer').addEventListener('click', commencer);
+  $('.jeu__jouer').addEventListener('click', function () { compte('jeu-lance', 'Jeu : partie lancée (« OK, on joue ! »)'); commencer(); });
+  $('.jeu__rejouer').addEventListener('click', function () { compte('jeu-rejouer', 'Jeu : « Rejouer »'); commencer(); });
+  var versConcert = fin.querySelector('a[href="#agenda"]');
+  if (versConcert) versConcert.addEventListener('click', function () { compte('jeu-vers-concert', 'Jeu : « Nous voir en concert »'); });
+  if ('IntersectionObserver' in window) {
+    var observateurVu = new IntersectionObserver(function (entrees) {
+      if (entrees.some(function (en) { return en.isIntersecting; })) { compte('jeu-vu', 'Jeu : écran d’accueil vu'); observateurVu.disconnect(); }
+    }, { threshold: 0.5 });
+    observateurVu.observe(accueil);
+  }
   jeu.classList.add('est-actif');
   plateau.hidden = false;
 })();
@@ -2560,5 +2641,6 @@ a.pro__logo:hover{opacity:.82}
   });
 })();
 </script>
+<script data-goatcounter="https://jesustripandco.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
