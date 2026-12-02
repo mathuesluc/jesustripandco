@@ -188,10 +188,6 @@ cite{font-style:italic}
 .hero__sur{font-family:var(--f-titre);font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--ciel)}
 .hero__marque{position:relative;margin-top:22px}
 .hero__logo{width:min(680px,86vw);height:auto;filter:drop-shadow(0 10px 30px rgba(4,31,62,.6))}
-.annot--hero{left:calc(100% - 8px);top:38%;color:var(--ciel);font-size:27px;rotate:-5deg;white-space:normal}
-.annot--hero span{width:200px;text-align:left}
-.annot--hero b{color:#fff}
-.annot--hero .fleche{transform:scaleX(-1) rotate(-14deg)}
 .hero__devise{margin-top:24px;font-family:var(--f-titre);font-size:18px;font-weight:800;letter-spacing:.45em;text-transform:uppercase;padding-left:.45em}
 .hero__devise span{color:var(--rouge-vif);margin-inline:.3em}
 .hero__intro{margin-top:22px;max-width:600px;font-size:20px;line-height:1.6;color:var(--clair)}
@@ -624,12 +620,6 @@ cite{font-style:italic}
 }
 
 /* ---------- Adaptations ---------- */
-@media (max-width:1359px){
-  .hero__marque{display:flex;flex-direction:column;align-items:flex-end}
-  .annot--hero{position:relative;left:auto;top:auto;margin:-8px 4% 0 0;flex-direction:row-reverse;align-items:flex-start;font-size:24px}
-  .annot--hero span{width:auto;white-space:nowrap;padding-top:22px;text-align:right}
-  .annot--hero .fleche{width:50px;height:40px;transform:rotate(-100deg) translate(2px,4px)}
-}
 @media (max-width:1239px){
   .deco{display:none}
 }
@@ -679,8 +669,6 @@ cite{font-style:italic}
   .hero__intro{font-size:18px}
   .hero__concert{flex-wrap:wrap;justify-content:center;padding:8px 14px;border-radius:20px;gap:8px}
   .hero__faisceaux span{width:180px}
-  .annot--hero{margin-right:2%;font-size:22px}
-  .annot--hero .fleche{width:44px;height:34px}
   .eveque__guillemet{width:62px;height:62px;font-size:38px;left:-8px}
   .eveque__preuve{flex-direction:column}
   .annot--preuve{flex-direction:column-reverse}
@@ -1308,7 +1296,6 @@ a.pro__logo:hover{opacity:.82}
       <p class="hero__sur">Groupe belge de pop-louange</p>
       <div class="hero__marque">
         <h1 id="titre-accueil"><img class="hero__logo" src="img/logo-blanc.png" alt="Jesus’Trip &amp; Co" width="2122" height="437" fetchpriority="high"></h1>
-        <p class="annot annot--hero"><svg class="fleche trace" viewBox="0 0 100 64" aria-hidden="true" focusable="false"><path d="M8 52C24 22 54 10 88 20"/><path d="M75 8.5l15 12-17.5 6.5"/></svg><span><b>&amp; Co</b> : nos compagnons de route</span></p>
       </div>
       <p class="hero__devise">Jump<span aria-hidden="true">•</span>Sing<span aria-hidden="true">•</span>Pray</p>
       <p class="hero__intro">Des temps de louange festifs et priants, pour faire ensemble l’expérience d’une foi joyeuse. Depuis 2014, dans les églises de Wallonie, de Bruxelles et jusqu’à Lourdes.</p>
